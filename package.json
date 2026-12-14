@@ -1,0 +1,1 @@
+{"name":"dailymark-web","private":true,"version":"5.0.0","type":"module","engines":{"node":"24.x"},"scripts":{"build":"node build.mjs"},"dependencies":{"@supabase/supabase-js":"^2.57.4","esbuild":"^0.25.10"}}
