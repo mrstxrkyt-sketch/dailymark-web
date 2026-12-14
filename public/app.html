@@ -289,6 +289,31 @@ body.full #sheet{grid-column:1/-1;width:auto}
 #sheet.moving:after{content:'';position:absolute;inset:0;pointer-events:none;border-radius:inherit;background:#493328;border:2px solid var(--accent);animation:dayTint .32s cubic-bezier(.2,.82,.15,1) both}
 @keyframes dayTint{from{opacity:.9}to{opacity:0}}
 body.lite #sheet.moving:after{display:none}
+/* Keep the settled strike native. Only newly completed rows play the sequence. */
+.done .taskText,.pendingRow.done .taskLabel{color:#898a91;text-decoration:line-through;text-decoration-thickness:1.45px}
+#tasks .done .check,.pendingRow.done .check{background-color:var(--c);color:#fff}
+.pendingRow.done .check:disabled{opacity:1}.taskLabel{box-decoration-break:slice;-webkit-box-decoration-break:slice}
+@media(prefers-reduced-motion:no-preference){
+ .done.completing .check{animation:dmCheckPop .26s cubic-bezier(.17,.75,.28,1) both}
+ .done.completing .check path{stroke-dasharray:25;stroke-dashoffset:0;animation:dmTick .22s cubic-bezier(.33,.05,.24,1) both}
+ .done.completing .taskText,.pendingRow.done.completing .taskLabel{color:var(--ink);text-decoration:none}
+ .done.completing .taskLabel{
+  background-image:linear-gradient(90deg,#898a91 0%,var(--accent) 75%,var(--accent) 100%),linear-gradient(105deg,#898a91 0% 30%,var(--accent) 46%,var(--c,var(--accent)) 53%,var(--ink) 70% 100%);
+  background-size:0% 1.7px,360% 100%;
+  background-position:left 55%,100% 0;
+  background-repeat:no-repeat;
+  -webkit-background-clip:border-box,text;background-clip:border-box,text;
+  -webkit-text-fill-color:transparent;
+  animation:dmStrike 1s cubic-bezier(.48,.035,.9,.6) .23s both
+ }
+}
+@keyframes dmTick{from{stroke-dashoffset:25}to{stroke-dashoffset:0}}
+@keyframes dmCheckPop{0%{transform:scale(.82)}68%{transform:scale(1.12)}100%{transform:scale(1)}}
+@keyframes dmStrike{
+ from{background-size:0% 1.7px,360% 100%;background-position:left 55%,100% 0}
+ to{background-size:100% 1.7px,360% 100%;background-position:left 55%,0% 0}
+}
+
 </style></head>
 <body>
 <header id="bar">
@@ -618,6 +643,57 @@ function describe(x){
  if(typeof r==='string')return fmt(r.slice(0,10),{month:'short',day:'numeric'})+' · '+clock(r.slice(11));
  return r===0?'At time':r%1440===0?r/1440+'d before':r%60===0?r/60+'h before':r+'m before'
 }
+function playCompletion(row){
+ if(reduce.matches||!row.getClientRects().length)return;
+ row.classList.add('completing');
+}
+document.addEventListener('animationend',e=>{
+ if(e.animationName==='dmStrike')e.target.closest('.completing')?.classList.remove('completing')
+});
+function toggleTask(root,x,trigger){
+ complete(root,x,!x.done);
+ const group=tree(root),fresh=[];
+ for(const n of group.order){
+  const row=$('row-'+n.x.id);if(!row)continue;
+  const button=row.querySelector('.check');
+  if(row.classList.contains('done')!==n.x.done){
+   row.classList.remove('completing');
+   row.classList.toggle('done',n.x.done);
+   button.setAttribute('aria-pressed',String(n.x.done));
+   button.innerHTML=n.x.done?icon('check',13):'';
+   if(n.x.done)fresh.push(row)
+  }
+  if(n.kids.length){
+   const count=n.kids.reduce((total,k)=>total+Number(k.x.done),0),progress=row.querySelector('.progress');
+   if(progress){
+    progress.querySelector('.progressText').textContent=count+' of '+n.kids.length;
+    progress.querySelector('i').style.setProperty('--progress',100*count/n.kids.length+'%')
+   }
+  }
+ }
+ const list=current().tasks;
+ $('doneCount').textContent=list.filter(t=>t.done).length+' / '+list.length;
+ change();renderGrid();
+ trigger.focus({preventScroll:true});
+ if(!reduce.matches&&fresh.length){
+  const viewport=$('content').getBoundingClientRect();
+  const visible=fresh.filter(row=>{const r=row.getBoundingClientRect();return r.bottom>viewport.top&&r.top<viewport.bottom});
+  for(const row of visible)row.classList.add('completing')
+ }
+}
+function checkFromHome(item,button){
+ const row=button.closest('.pendingRow');if(row.classList.contains('done'))return;
+ complete(item,item,true);change();
+ row.style.setProperty('--c',button.style.getPropertyValue('--c')||'var(--accent)');
+ button.innerHTML=icon('check',13);button.disabled=true;row.classList.add('done');playCompletion(row);
+ const remove=()=>{
+  if(!row.isConnected)return;
+  const parent=row.parentElement;row.remove();
+  if(!parent.querySelector('.pendingRow'))home()
+ };
+ if(reduce.matches)remove();else setTimeout(remove,1330)
+}
+
 function renderTasks(){
  const list=current().tasks;let html='';
  $('doneCount').textContent=list.length?list.filter(x=>x.done).length+' / '+list.length:'';
@@ -629,8 +705,8 @@ function renderTasks(){
    html+='<div id="row-'+x.id+'" class="task '+(x.done?'done ':'')+(depth?'step':'')+'" data-index="'+i+'" data-id="'+x.id+'" style="--level:'+Math.min(depth,4)+';--c:'+palette[x.color][1]+'">'+
    '<button class="check" aria-label="Complete '+esc(x.text)+'" aria-pressed="'+x.done+'" data-op="check">'+(x.done?icon('check',13):'')+'</button>'+
    '<div class="taskBody">'+(x.time||rem?'<div class="when">'+clock(x.time)+(rem?' <span>'+icon('clock',11)+' '+esc(rem)+'</span>':'')+'</div>':'')+
-   '<button class="taskText" data-op="edit">'+esc(x.text)+'</button>'+
-   (kids.length?'<button class="progress" data-op="fold" aria-expanded="'+!x.fold+'">'+icon('down',13)+' '+count+' of '+kids.length+' <i style="--progress:'+count/kids.length*100+'%"></i></button>':'')+
+   '<button class="taskText" data-op="edit"><span class="taskLabel">'+esc(x.text)+'</span></button>'+
+   (kids.length?'<button class="progress" data-op="fold" aria-expanded="'+!x.fold+'">'+icon('down',13)+'<span class="progressText">'+count+' of '+kids.length+'</span><i style="--progress:'+count/kids.length*100+'%"></i></button>':'')+
    '</div><button class="i addStep" aria-label="Add subtask" title="Add subtask" data-op="add">'+icon('plus',16)+'</button>'+
    '<button class="i" data-op="edit" title="Edit task or reminder" aria-label="Edit task or reminder">'+icon('more',16)+'</button></div>'
   }
@@ -705,7 +781,7 @@ on('tasks',e=>{
  case 'add':taskDialog(i,'',x.id);return;
  case 'edit':taskDialog(i,x.id);return;
  case 'fold':x.fold=!x.fold;break;
- case 'check':complete(root,x,!x.done);break;
+ case 'check':toggleTask(root,x,b);return;
  }
  change();renderTasks();const btn=$('row-'+x.id)?.querySelector('[data-op="'+b.dataset.op+'"]');
  if(btn){btn.focus({preventScroll:true});anim(btn,[{transform:'scale(.82)'},{transform:'scale(1.09)'},{transform:'none'}],230)}
@@ -1227,10 +1303,10 @@ function historyPage(){
 function home(){
  navMode('home');const k=day(),st=streakStats(),hour=new Date().getHours();
  let entries=allTasks().filter(t=>!t.x.done&&(t.k===k||t.k<k&&db.prefs.carry)).sort((a,b)=>a.k.localeCompare(b.k)||a.x.time.localeCompare(b.x.time));
- $('welcome').innerHTML='<canvas id="vista"></canvas><div class="homeGrid"><div class="salute"><span>'+fmt(k,{weekday:'long',month:'long',day:'numeric'})+'</span><h1>Good '+(hour<12?'morning':hour<17?'afternoon':'evening')+'<em>.</em></h1><div class="greetName">'+esc([db.profile?.name,db.profile?.bio].filter(Boolean).join(' · '))+'</div><button id="toToday" class="floatGlass">Open calendar '+icon('right',15)+'</button></div><div class="streakPanel frost"><div class="row">'+icon('flame',22)+'<b>'+st.run+' day streak</b><div class="spacer"></div><button id="goShop">'+coinBadge(balance())+'</button></div><div class="weekTrack">'+Array.from({length:7},(_,i)=>'<b class="'+(i<(st.run%7||7)?'lit':'')+'"></b>').join('')+'</div><small>+10 daily · +100 every 7 days</small></div><div class="frost" id="checkCard"><div class="row"><h2>Up next</h2><div class="spacer"></div><button id="homeTime">'+icon('clock')+' Timer</button></div><div id="pending">'+(entries.map(({x,k:date,i},j)=>'<div class="pendingRow"><button class="check" data-do="'+j+'" title="Mark complete" style="--c:'+palette[x.color][1]+'"></button><button class="taskLink" data-view="'+j+'"><small class="'+(date<k?'late':'')+'">'+(date<k?short(date)+' · Overdue':'Today')+(x.time?' · '+clock(x.time):'')+' · '+esc(books()[i].title)+'</small><b>'+esc(x.text)+'</b></button></div>').join('')||'<div class="nothing">'+icon('check',25)+'You’re all caught up.</div>')+'</div><button class="go" id="homeAdd">'+icon('plus')+' Quick event</button></div></div>';
+ $('welcome').innerHTML='<canvas id="vista"></canvas><div class="homeGrid"><div class="salute"><span>'+fmt(k,{weekday:'long',month:'long',day:'numeric'})+'</span><h1>Good '+(hour<12?'morning':hour<17?'afternoon':'evening')+'<em>.</em></h1><div class="greetName">'+esc([db.profile?.name,db.profile?.bio].filter(Boolean).join(' · '))+'</div><button id="toToday" class="floatGlass">Open calendar '+icon('right',15)+'</button></div><div class="streakPanel frost"><div class="row">'+icon('flame',22)+'<b>'+st.run+' day streak</b><div class="spacer"></div><button id="goShop">'+coinBadge(balance())+'</button></div><div class="weekTrack">'+Array.from({length:7},(_,i)=>'<b class="'+(i<(st.run%7||7)?'lit':'')+'"></b>').join('')+'</div><small>+10 daily · +100 every 7 days</small></div><div class="frost" id="checkCard"><div class="row"><h2>Up next</h2><div class="spacer"></div><button id="homeTime">'+icon('clock')+' Timer</button></div><div id="pending">'+(entries.map(({x,k:date,i},j)=>'<div class="pendingRow"><button class="check" data-do="'+j+'" title="Mark complete" style="--c:'+palette[x.color][1]+'"></button><button class="taskLink" data-view="'+j+'"><small class="'+(date<k?'late':'')+'">'+(date<k?short(date)+' · Overdue':'Today')+(x.time?' · '+clock(x.time):'')+' · '+esc(books()[i].title)+'</small><b><span class="taskLabel">'+esc(x.text)+'</span></b></button></div>').join('')||'<div class="nothing">'+icon('check',25)+'You’re all caught up.</div>')+'</div><button class="go" id="homeAdd">'+icon('plus')+' Quick event</button></div></div>';
  let v=$('vista');homeObserver=new ResizeObserver(()=>landscape(v));homeObserver.observe(v);landscape(v);reveal($('checkCard'));reveal(document.querySelector('.salute'));
  on('goShop',shop);on('homeTime',timerUI);on('toToday',()=>{plan();choose(bound(k))});on('homeAdd',()=>{plan();choose(bound(k));taskDialog()});
- on('pending',e=>{let b=e.target.closest('button');if(!b)return;let a=entries[b.dataset.do??b.dataset.view];if(b.dataset.do!==undefined){complete(a.x,a.x,true);change();home()}else{pickBook(a.i);plan();if(allowed(a.k)){choose(a.k);zoom(true)}else limits()}})
+ on('pending',e=>{let b=e.target.closest('button');if(!b)return;let a=entries[b.dataset.do??b.dataset.view];if(b.dataset.do!==undefined){checkFromHome(a.x,b)}else{pickBook(a.i);plan();if(allowed(a.k)){choose(a.k);zoom(true)}else limits()}})
 }
 
 const opt=(v,t,b)=>'<option value="'+v+'" '+(b?'selected':'')+'>'+t+'</option>';
