@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#fff9f0"><meta name="description" content="DailyMark brings checklists, sketches and reminders together in a calendar for the web, Windows and Mac.">
+<title>DailyMark — Your day, in focus.</title>
+<link rel="icon" href="mark.svg"><link rel="apple-touch-icon" href="icon-192.png"><link rel="manifest" href="manifest.webmanifest">
+<link rel="stylesheet" href="style.css"><script src="config.js"></script><script src="auth.js"></script><script defer src="start.js"></script></head>
+<body>
+<main>
+<section id="overview" class="top">
+<header class="wrap"><a href="#overview" class="brand"><img src="mark.svg" width="36" height="36" alt="">DailyMark<sup>™</sup></a>
+<nav><a href="#preview">Features</a><a href="#download">Download</a><a href="#faq">FAQ</a></nav>
+<button class="sign" data-login>Sign in</button></header>
+<div class="hero wrap">
+<div class="intro"><h1>Your day, <br>in <em>focus.</em></h1>
+<p>From the big picture to the smallest step. Keep your plans, notes, and reminders in one calendar.</p>
+<div class="actions"><button class="pill dark" data-start>Get started</button><a class="pill glass" href="#download"><svg viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 15v3q0 3 3 3h10q3 0 3-3v-3"/></svg>Download</a></div>
+</div>
+<div class="stage" id="stage">
+<div class="object" id="object">
+<div class="shadow"></div><div class="stand"></div><div class="sole"></div>
+<div class="stack" id="stack"></div>
+<button class="face" id="face" aria-label="Flip to the next day">
+<span class="paperTop"><span id="month"></span><small id="year"></small></span>
+<strong id="number"></strong><span id="weekday"></span>
+</button>
+<div class="loops" aria-hidden="true"></div>
+</div>
+<div class="controls"><button aria-label="Previous day" id="prev"><svg viewBox="0 0 20 20"><path d="m12 4-6 6 6 6"/></svg></button><button id="reset">Today</button><button aria-label="Next day" id="next"><svg viewBox="0 0 20 20"><path d="m8 4 6 6-6 6"/></svg></button></div>
+<span class="sr" id="announce" aria-live="polite"></span>
+</div></div></section>
+<section id="preview" class="wrap showcase">
+<h2>One day at a time<span>.</span></h2>
+<div class="switch" aria-label="Product preview"><button data-show="month" aria-pressed="true">Calendar</button><button data-show="list" aria-pressed="false">Checklists</button><button data-show="alarm" aria-pressed="false">Reminders</button></div>
+<p id="caption">Double-click or double-tap a date to open its schedule and drawing board.</p>
+<div class="panel"><img id="product" src="calendar.png" width="1092" height="744" alt="Example monthly calendar with daily tasks and notes" loading="lazy"></div>
+</section>
+<section class="wrap split" id="download"><div><h2>Get DailyMark<span>.</span></h2><p>Choose your device.</p></div><div>
+<div class="platform"><svg class="os" viewBox="0 0 32 32" aria-hidden="true"><path d="M1 5l12-1.7V15H1zm14-2L31 1v14H15zM1 17h12v11.7L1 27zm14 0h16v14l-16-2z"/></svg><div><h3>Windows</h3><p>Windows 10 or 11 · x64</p></div><a class="pill dark" download href="DailyMark-5-Setup.exe">Get setup</a></div>
+<div class="platform"><svg class="os outline" viewBox="0 0 32 32" aria-hidden="true"><rect x="3" y="5" width="26" height="18" rx="3"/><path d="M16 23v5m-6 0h12M4 19h24"/></svg><div><h3>macOS</h3><p>Portable · Intel and Apple silicon</p></div><a class="pill dark" download href="DailyMark-Mac.zip">Get for Mac</a></div>
+<div class="platform"><svg class="os outline" viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="14"/><ellipse cx="16" cy="16" rx="6.4" ry="14"/><path d="M2 16h28M5 8h22M5 24h22"/></svg><div><h3>Web</h3><p>Phone, tablet and desktop</p></div><button class="pill dark" data-start>Open web app</button></div>
+</div></section>
+<section class="wrap split" id="faq"><h2>Questions<span>?</span></h2><div>
+<details><summary>How do I make a checklist?</summary><p>Open a day, type a task and press Enter. Select + beside any task to add a smaller step. Use the count below a task to fold or expand its list.</p></details>
+<details><summary>How do I get reminders on my phone?</summary><p>Sign in to the web app and select Notifications in Profile. Choose Enable notifications, then Allow. On iPhone or iPad, first add the site to your Home Screen and open it there. Set Remind me on any task and wait for it to sync. Background delivery depends on your browser, system settings and connection.</p></details>
+<details><summary>Where are my plans saved?</summary><p>Guest calendars and desktop downloads stay on this device. Signed-in web calendars sync through Supabase. Notification providers deliver the reminders you enable. Task names can appear on your lock screen. Export a backup in Options before clearing browser data.</p></details>
+<details><summary>Can I keep my old calendar?</summary><p>Yes. Export your calendar from Options, then quit the Windows app from the tray before updating. If switching devices, import the backup into an empty planner. Import replaces the current calendar.</p></details>
+<details><summary>How do I use the desktop downloads?</summary><p>On Mac, unzip the download and open DailyMark.html in a current browser. On Windows, the unsigned setup offers the offline browser edition if the required Office WebView components are missing. For synced reminders, use the hosted web app.</p></details>
+</div></section>
+</main>
+<footer class="wrap"><a href="#overview" class="brand"><img src="mark.svg" width="28" height="28" alt="">DailyMark<sup>™</sup></a><p>Making your calendar brighter.</p><button data-login>Sign in</button></footer>
+<dialog id="gate" aria-labelledby="headline"><button id="exit" aria-label="Close">×</button><img src="mark.svg" width="52" height="52" alt="">
+<h2 id="headline">Get started</h2><p id="sub">Sync your calendar across devices.</p>
+<button class="pill google" id="google"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12h-8" stroke="#4285f4" stroke-width="4"/><path d="M20 10a8 8 0 0 1-2 8" stroke="#4285f4" stroke-width="4"/><path d="M18 18A8.5 8.5 0 0 1 4 15" stroke="#34a853" stroke-width="4"/><path d="M4 15a9 9 0 0 1 0-6" stroke="#fbbc05" stroke-width="4"/><path d="M4 9A8.5 8.5 0 0 1 18 6" stroke="#ea4335" stroke-width="4"/></svg>Continue with Google</button>
+<form id="access"><label>Email<input type="email" autocomplete="email" id="email" required placeholder="you@example.com"></label>
+<label>Password<input type="password" id="secret" required minlength="8" maxlength="128" placeholder="At least 8 characters" autocomplete="new-password"></label>
+<div id="error" role="status"></div><button class="pill dark" id="submit">Create account</button></form>
+<button id="toggle">Already have an account? Sign in</button>
+<button id="forgot">Forgot password?</button><button id="guest">Continue as guest</button></dialog>
+</body></html>
+

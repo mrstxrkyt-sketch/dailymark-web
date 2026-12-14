@@ -1,0 +1,14 @@
+return [native,!!engine,dialog,db.days[day()]?.tasks[0]?.steps?.length]
+if(dialog)finishSetup();plan();db.days={};choose(day());let root=putTask('Plan winter trip','18:00',0);return root.id
+$('tasks').querySelector('[data-op="add"]').click();$('what').value='Pack a bag';$('taskForm').requestSubmit();return [current().tasks[0].steps.length,dialog]
+$('tasks').querySelector('.step .addStep').click();$('what').value='Phone charger';$('remind').value='exact';$('remind').onchange();$('fixed').value=plus(day(),1)+'T10:35';$('taskForm').requestSubmit();return [current().tasks[0].steps.length,alarmList().length,dialog]
+let x=current().tasks[0];putTask('Headphones','',1,0,'default','',x.steps[0].id);putTask('Check train times','',2,0,'default','',x.id);return [x.steps.length,validate(JSON.parse(JSON.stringify(db))).days[sel].tasks[0].steps.length]
+$('tasks .step')?.click();document.querySelectorAll('[data-op="check"]')[2].click();return [current().tasks[0].done,current().tasks[0].steps.map(a=>a.done)]
+shot:steps
+document.querySelector('.step .taskText').click()
+shot:edit
+dismiss();document.querySelector('[data-op="check"]').click();return [alarmList().length,current().tasks[0].steps.every(x=>x.done)]
+document.querySelectorAll('[data-op="check"]')[2].click();return [current().tasks[0].done,alarmList().length]
+let root=current().tasks[0],x=root.steps[1];alerts(new Date(x.remind));let n=Object.keys(db.sent).length;alerts(new Date(x.remind));return [n,Object.keys(db.sent).length,JSON.stringify(validate({...db,others:[storeCalendar(db)]})).length]
+let t={id:newId(),color:0,time:'',done:false,text:'t',steps:[]},par=t.id;for(let i=0;i<10000;i++){let id=newId();t.steps.push({id,parent:par,text:'m',done:false,color:0,time:''});par=id}let c=readTask(t,x=>({text:x.text,color:x.color}));complete(c,c,true);return [tree(c).order.at(-1).depth,c.steps.at(-1).done]
+
