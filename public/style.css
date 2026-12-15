@@ -66,11 +66,11 @@ em{font-style:normal;color:var(--orange);background:linear-gradient(105deg,#ff7e
 .controls button{font-size:clamp(14px,2.6em,16px);height:40px;min-width:44px;display:grid;place-items:center;border-radius:99px;font-weight:600}
 #reset{padding:0 .8em}.controls button:hover{background:#fff}
 @keyframes enter{from{opacity:0;transform:translate3d(0,18px,0)}to{opacity:1;transform:none}}
-@keyframes arrive{from{opacity:0;transform:translate3d(0,24px,0) scale(.95)}to{opacity:1;transform:none}}
+@keyframes arrive{from{opacity:0;transform:translate3d(0,13px,0) scale(.98)}to{opacity:1;transform:none}}
 @keyframes fade{from{opacity:0}to{opacity:1}}
-.intro>*{animation:enter .68s var(--lift) backwards}.intro p{animation-delay:55ms}.actions{animation-delay:105ms}
-.stage{animation:arrive .76s var(--lift) backwards}.float{animation:arrive .66s .19s var(--lift) backwards}.task{animation-delay:.26s}
-.controls{animation:fade .6s .32s both}
+.intro>*{animation:enter .36s var(--lift) backwards}.intro p{animation-delay:55ms}.actions{animation-delay:105ms}
+.stage{animation:arrive .42s var(--lift) backwards}.float{animation:arrive .34s .09s var(--lift) backwards}.task{animation-delay:.12s}
+.controls{animation:fade .27s .13s both}
 
 
 h2{font-size:clamp(38px,4.5vw,66px);font-weight:695;line-height:1.06;letter-spacing:-.045em}h2 span{color:var(--orange)}
@@ -89,10 +89,10 @@ h2{font-size:clamp(38px,4.5vw,66px);font-weight:695;line-height:1.06;letter-spac
 h3,summary{font-weight:610;letter-spacing:-.032em;font-size:21px}.platform p{font-size:16px;margin-top:3px}
 .platform .pill{height:43px;margin-left:auto;font-size:15px;padding-inline:22px}
 details p{padding:0 8% 24px 0}summary{display:flex;align-items:center;justify-content:space-between;padding:22px 0;gap:20px;list-style:none}
-summary::-webkit-details-marker{display:none}summary:after{content:"+";font-weight:400;font-size:27px;line-height:1;transition:transform .3s var(--spring)}details[open] summary:after{transform:rotate(45deg)}details[open] p{animation:enter .34s var(--lift)}
+summary::-webkit-details-marker{display:none}summary:after{content:"+";font-weight:400;font-size:27px;line-height:1;transition:transform .3s var(--spring)}details[open] summary:after{transform:rotate(45deg)}details[open] p{animation:enter .2s var(--lift)}
 footer{padding:36px 0;border-top:1px solid #e6e6e9;gap:20px}footer .brand{font-size:20px}footer p{color:var(--sub)}footer button{margin-left:auto;font-weight:600}
 dialog{background:#fff;border:none;color:inherit;border-radius:32px;padding:34px 34px 26px;box-shadow:0 20px 80px #1a100f2b;width:min(410px,94%);max-width:100%;max-height:94dvh;margin:auto;text-align:center;overscroll-behavior:contain}
-dialog::backdrop{background:#17151b60}dialog[open]::backdrop{animation:fade .23s both}dialog[open]{animation:arrive .38s var(--lift)}
+dialog::backdrop{background:#17151b60}dialog[open]::backdrop{animation:fade .23s both}dialog[open]{animation:arrive .22s var(--lift)}
 body:has(dialog[open]){overflow:hidden}
 #headline{outline:none}#exit{position:absolute;top:17px;right:17px;justify-content:center;border-radius:50%;width:34px;height:34px;background:#f3f3f6}
 dialog h2{font-size:33px;letter-spacing:-.047em;margin:10px 0 7px}dialog p{color:var(--sub);margin-bottom:22px}
@@ -111,7 +111,7 @@ nav{gap:23px}.explore{bottom:1%}.showcase{padding-top:64px}
 @media(max-width:800px){
 header{height:72px}.brand{font-size:21px;gap:8px}header img{width:32px;height:32px}
 nav{display:none;left:0;top:100%;right:0;transform:none;padding:14px 24px;background:#fff;border:1px solid #0001;border-radius:22px;box-shadow:0 22px 50px #3725101f}
-header.expanded nav{display:grid;gap:4px;animation:enter .3s var(--lift)}
+header.expanded nav{display:grid;gap:4px;animation:enter .2s var(--lift)}
 .sign{margin-left:auto;font-size:14px;padding-inline:18px;min-height:36px}#menu{display:grid;place-items:center;width:36px;height:42px;margin-left:9px}
 .hero{display:flex;flex-direction:column;min-height:0;padding:44px 0 62px;text-align:center;gap:26px}
 .intro{padding:0}.intro p{margin:20px auto 24px;max-width:20em;text-wrap:balance}

@@ -21,13 +21,13 @@ function flip(n){
   departing.firstElementChild.textContent=by('number').textContent;
   departing.lastElementChild.textContent=by('weekday').textContent;
   departing.hidden=false;
-  outgoing=departing.animate([{opacity:1,transform:'none'},{opacity:0,transform:'translateY('+(n<0?12:-12)+'%) scale(.96)'}],{duration:135,easing:'ease-out'});
+  outgoing=departing.animate([{opacity:1,transform:'none'},{opacity:0,transform:'translateY('+(n<0?12:-12)+'%) scale(.96)'}],{duration:110,easing:'ease-out'});
   outgoing.onfinish=()=>departing.hidden=true;
  }
  showDay();
  if(motion.matches)return;
  const sign=n<0?-1:1;
- turn=paper.animate([{opacity:0,transform:'perspective(700px) rotateX('+(-sign*38)+'deg) translateY('+(sign*8)+'%)'},{opacity:1,transform:'perspective(700px) rotateX(0deg) translateY(0%)'}],{duration:365,easing:lift});
+ turn=paper.animate([{opacity:0,transform:'perspective(700px) rotateX('+(-sign*38)+'deg) translateY('+(sign*8)+'%)'},{opacity:1,transform:'perspective(700px) rotateX(0deg) translateY(0%)'}],{duration:265,easing:lift});
 }
 showDay();
 by('next').onclick=()=>flip(1);by('prev').onclick=()=>flip(-1);by('reset').onclick=()=>flip(0);
@@ -36,9 +36,9 @@ face.onclick=e=>{if(!suppress||e.detail===0)flip(1);suppress=false};
 let x=0,y=0,tx=0,ty=0,frame=0,last=0,rect;
 const task=document.querySelector('.task'),notice=document.querySelector('.notice');
 function step(now){
- const f=1-Math.exp(-Math.min(50,Math.max(1,now-last))/(drag?48:98));last=now;
+ const f=1-Math.exp(-Math.min(50,Math.max(1,now-last))/(drag?28:64));last=now;
  x+=(tx-x)*f;y+=(ty-y)*f;
- const idle=Math.abs(tx-x)+Math.abs(ty-y)<.001;
+ const idle=Math.abs(tx-x)+Math.abs(ty-y)<.003;
  if(idle){x=tx;y=ty}
  const center=idle&&!x&&!y;
  object.style.transform=center?'':'rotateX('+(7-9*y)+'deg) rotateY('+(-16+16*x)+'deg) rotateZ('+(6+2*x)+'deg)';

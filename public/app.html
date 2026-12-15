@@ -283,12 +283,13 @@ body.full #sheet{grid-column:1/-1;width:auto}
 @media(max-width:760px){#planner{grid-template-columns:minmax(0,1fr)}#sheet{grid-column:1}}
 #bar{backdrop-filter:none;background:linear-gradient(#232429,#1c1d21)}
 #sheet .glass,#sheet #expand{backdrop-filter:none;background:#ffffffcf}
-#sheet.moving{box-shadow:0 0 0 1px #ffffff56;pointer-events:none}
-
 #sheet{contain:paint}
-#sheet.moving:after{content:'';position:absolute;inset:0;pointer-events:none;border-radius:inherit;background:#493328;border:2px solid var(--accent);animation:dayTint .32s cubic-bezier(.2,.82,.15,1) both}
-@keyframes dayTint{from{opacity:.9}to{opacity:0}}
-body.lite #sheet.moving:after{display:none}
+#sheet.moving{box-shadow:0 0 0 1px #ffffff56}
+#grid.rendered .cell.selected:not(:disabled){opacity:1;background:linear-gradient(155deg,var(--accentTint),transparent);box-shadow:inset 0 0 0 1.65px var(--accent)}
+#pop,#toast,.frost,.floatGlass{-webkit-backdrop-filter:none;backdrop-filter:none}
+#pop{background:var(--glass),#191a1ffc}
+.streakPanel.frost{background:linear-gradient(135deg,#343740df,#15171cde)}
+#checkCard.frost,.floatGlass{background:linear-gradient(145deg,#fffffff0,#f6f7fadd 53%,#ffffffed)}
 /* Keep the settled strike native. Only newly completed rows play the sequence. */
 .done .taskText,.pendingRow.done .taskLabel{color:#898a91;text-decoration:line-through;text-decoration-thickness:1.45px}
 #tasks .done .check,.pendingRow.done .check{background-color:var(--c);color:#fff}
@@ -297,7 +298,19 @@ body.lite #sheet.moving:after{display:none}
  .done.completing .check{animation:dmCheckPop .26s cubic-bezier(.17,.75,.28,1) both}
  .done.completing .check path{stroke-dasharray:25;stroke-dashoffset:0;animation:dmTick .22s cubic-bezier(.33,.05,.24,1) both}
  .done.completing .taskText,.pendingRow.done.completing .taskLabel{color:var(--ink);text-decoration:none}
- .done.completing .taskLabel{
+ .done.completing .taskLabel[data-sweep]{position:relative}
+ .done.completing .taskLabel[data-sweep]::before{
+  content:attr(data-sweep);position:absolute;inset:0;pointer-events:none;white-space:pre;
+  background:linear-gradient(103deg,var(--accent),var(--c,var(--accent)) 62%,var(--accent));
+  -webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;
+  animation:dmTint 1s ease .23s both
+ }
+ .done.completing .taskLabel[data-sweep]::after{
+  content:"";position:absolute;left:0;top:53%;width:100%;height:1.65px;border-radius:3px;
+  background:linear-gradient(90deg,#898a91,var(--accent) 74%,var(--c,var(--accent)));
+  transform-origin:left;animation:dmSweep 1s cubic-bezier(.48,.035,.9,.6) .23s both
+ }
+ .done.completing .taskLabel:not([data-sweep]){
   background-image:linear-gradient(90deg,#898a91 0%,var(--accent) 75%,var(--accent) 100%),linear-gradient(105deg,#898a91 0% 30%,var(--accent) 46%,var(--c,var(--accent)) 53%,var(--ink) 70% 100%);
   background-size:0% 1.7px,360% 100%;
   background-position:left 55%,100% 0;
@@ -307,6 +320,8 @@ body.lite #sheet.moving:after{display:none}
   animation:dmStrike 1s cubic-bezier(.48,.035,.9,.6) .23s both
  }
 }
+@keyframes dmTint{0%,100%{opacity:0}34%,83%{opacity:1}}
+@keyframes dmSweep{from{transform:scaleX(0)}to{transform:scaleX(1)}}
 @keyframes dmTick{from{stroke-dashoffset:25}to{stroke-dashoffset:0}}
 @keyframes dmCheckPop{0%{transform:scale(.82)}68%{transform:scale(1.12)}100%{transform:scale(1)}}
 @keyframes dmStrike{
@@ -428,7 +443,7 @@ const engine=(()=>{
  let chosen=-1,current=-1;data=[];txt=[];
  const size=w<475?12:w<710?13:14,cap=Math.min(7,Math.max(0,Math.floor((h/rows-size*2.76)/(size*1.52)))),compact=w<480||cap===0;
  cells.forEach((b,i)=>{
- const k=b.dataset.k;if(sel===k)chosen=i;if(b.classList.contains('current'))current=i;
+ const k=b.dataset.k;if(b.classList.contains('current'))current=i;
  data[i]=+( !b.disabled&&!b.classList.contains('out'));data[100+i]=+b.classList.contains('weekend');data[400+i]=Math.floor(i/7);txt[i]=Number(k.slice(-2)).toString();
  const d=!b.disabled&&db.days[k];if(!d)return;
  const events=[...d.tasks,...d.notes,...(d.ink?.length?[{color:3,text:'Drawing'}]:[])];
@@ -457,15 +472,10 @@ function schedulePaint(){
 }
 
 const reduce=matchMedia('(prefers-reduced-motion: reduce)'), anim=(el,frames,ms=300,more={})=>{if(motion())return el.animate(frames,{duration:ms,easing:'cubic-bezier(.2,.82,.15,1)',...more})};
-// Match the desktop timing samples. The browser interpolates between them at display rate.
-const enterCurve=engine?.curve(0,11,.985);
 function reveal(el){
  el._reveal?.cancel();
  if(reduce.matches)return;
- if(db.lite){
-  el._reveal=el.animate([{opacity:.68,transform:'translate3d(0,5px,0)'},{opacity:1,transform:'none'}],{duration:170,easing:'ease-out'});return
- }
- el._reveal=enterCurve?el.animate(enterCurve,{duration:255}):anim(el,[{opacity:0,transform:'translate3d(0,11px,0) scale(.985)'},{opacity:1,transform:'none'}],255)
+ el._reveal=el.animate([{opacity:.64,transform:'translate3d(0,7px,0)'},{opacity:1,transform:'translate3d(0,0,0)'}],{duration:db.lite?145:190,easing:'cubic-bezier(.19,.78,.24,1)'})
 }
 const palette=[['Apricot','#ef763a','#ffac79','#ffe2c8'],['Sky','#5089cd','#92c6ff','#d7ebff'],['Mint','#319d7a','#83dfba','#d4f3df'],['Lilac','#9577cb','#cab0ff','#e9dfff'],['Rose','#d45d82','#ffa2ba','#ffdae3'],['Honey','#d99c22','#ffdb76','#fff0b9']];
 const dateFormats=new Map();
@@ -516,7 +526,7 @@ function scenery(w,h,scale,id){
 function landscape(el=$('land')){
  const w=el.clientWidth,h=el.clientHeight;
  if(!w||!h)return;
- const home=el.id==='vista',scale=Math.min(db.lite?1:2,devicePixelRatio);
+ const home=el.id==='vista',scale=Math.min(db.lite?1:home?1.25:1.6,devicePixelRatio);
  if(home){
   const k=[w,h,scale].join(':');if(el.dataset.painted===k)return;
   el.dataset.painted=k;paintLandscape(el,w,h,scale,true);return
@@ -554,8 +564,8 @@ function paintLandscape(el,w,h,scale,home){
  layers.forEach(([pts,a,b],j)=>{
   let rough=0,ys=[];for(let x=0;x<=w;x++){let t=x/w*12,i=Math.min(11,Math.floor(t)),f=t-i;rough=rough*.85+(rand()-.5)*1.9;ys[x]=(pts[i]*(1-f)+pts[i+1]*f)*h+rough+Math.sin(x*.085+j*7)*1.65+Math.sin(x*.221+j)*.7}
   c.fillStyle=gradient(h*Math.min(...pts),h*1.02,a,b);c.beginPath();c.moveTo(0,h);ys.forEach((y,x)=>c.lineTo(x,y));c.lineTo(w,h);c.fill();
-  if(j>1){for(let x=0;x<w;x+=1+rand()*2.4){let y=ys[Math.floor(x)]+2,size=(j-1)*h*(.004+rand()*.018)*(1+.55*Math.abs(x/w-.5));if(j===5&&(x<.12*w||x>.89*w))size*=2.3;
-  c.beginPath();for(let k=0;k<4;k++){let span=size*(.064+.021*k),top=y-size+size*.17*k;c.moveTo(x,top);c.lineTo(x-span,top+size*.5);c.lineTo(x+span,top+size*.5)}c.fill()}}
+  if(j>1){c.beginPath();for(let x=0;x<w;x+=1+rand()*2.4){let y=ys[Math.floor(x)]+2,size=(j-1)*h*(.004+rand()*.018)*(1+.55*Math.abs(x/w-.5));if(j===5&&(x<.12*w||x>.89*w))size*=2.3;
+  for(let k=0;k<4;k++){let span=size*(.064+.021*k),top=y-size+size*.17*k;c.moveTo(x,top);c.lineTo(x-span,top+size*.5);c.lineTo(x+span,top+size*.5)}}c.fill()}
  });
 
 }
@@ -643,12 +653,21 @@ function describe(x){
  if(typeof r==='string')return fmt(r.slice(0,10),{month:'short',day:'numeric'})+' · '+clock(r.slice(11));
  return r===0?'At time':r%1440===0?r/1440+'d before':r%60===0?r/60+'h before':r+'m before'
 }
+function runSweeps(rows){
+ const items=rows.map(row=>{const label=row.querySelector('.taskLabel');return [row,label,label?.getClientRects().length===1]});
+ for(const [row,label,one] of items){
+  if(one)label.dataset.sweep=label.textContent;else label?.removeAttribute('data-sweep');
+  row.classList.add('completing')
+ }
+}
 function playCompletion(row){
  if(reduce.matches||!row.getClientRects().length)return;
- row.classList.add('completing');
+ runSweeps([row]);
 }
 document.addEventListener('animationend',e=>{
- if(e.animationName==='dmStrike')e.target.closest('.completing')?.classList.remove('completing')
+ if(e.animationName==='dmStrike'||e.animationName==='dmSweep'){
+  e.target.closest('.completing')?.classList.remove('completing');e.target.removeAttribute('data-sweep')
+ }
 });
 function toggleTask(root,x,trigger){
  complete(root,x,!x.done);
@@ -657,7 +676,7 @@ function toggleTask(root,x,trigger){
   const row=$('row-'+n.x.id);if(!row)continue;
   const button=row.querySelector('.check');
   if(row.classList.contains('done')!==n.x.done){
-   row.classList.remove('completing');
+   row.classList.remove('completing');row.querySelector('.taskLabel')?.removeAttribute('data-sweep');
    row.classList.toggle('done',n.x.done);
    button.setAttribute('aria-pressed',String(n.x.done));
    button.innerHTML=n.x.done?icon('check',13):'';
@@ -673,12 +692,12 @@ function toggleTask(root,x,trigger){
  }
  const list=current().tasks;
  $('doneCount').textContent=list.filter(t=>t.done).length+' / '+list.length;
- change();renderGrid();
+ change();if(full)gridDirty=true;else if(engine){agenda();schedulePaint()}else renderGrid();
  trigger.focus({preventScroll:true});
  if(!reduce.matches&&fresh.length){
   const viewport=$('content').getBoundingClientRect();
   const visible=fresh.filter(row=>{const r=row.getBoundingClientRect();return r.bottom>viewport.top&&r.top<viewport.bottom});
-  for(const row of visible)row.classList.add('completing')
+  runSweeps(visible)
  }
 }
 function checkFromHome(item,button){
@@ -843,7 +862,7 @@ function choose(k,go=true){
  if(!allowed(k))return;if(screenMode!=='plan')plan();
  if(k!==sel){
  if($('taskInput').value||entryTime)drafts[sel]=[$('taskInput').value,entryTime];else delete drafts[sel];
- sel=k;[$('taskInput').value,entryTime]=drafts[k]||['',''];if(go)view=k.slice(0,7);keepGrid=!go;try{renderSheet()}finally{keepGrid=false}if(!go)schedulePaint();
+ sel=k;[$('taskInput').value,entryTime]=drafts[k]||['',''];if(go)view=k.slice(0,7);keepGrid=!go;try{renderSheet()}finally{keepGrid=false}
  if(full||innerWidth>760){reveal($('content'));reveal($('heroText'))}
  else reveal($('agenda'))
  }else if(go){view=sel.slice(0,7);renderGrid()}
@@ -852,7 +871,7 @@ function shift(n){let d=parse(view+'-01');d.setMonth(d.getMonth()+n);let k=key(d
  let last=new Date(d.getFullYear(),d.getMonth()+1,0).getDate();choose(bound(k.slice(0,8)+pad(Math.min(last,+sel.slice(8)))));
  const grid=$('grid');
  grid._slide?.cancel();$('month')._reveal?.cancel();
- if(!reduce.matches)grid._slide=grid.animate([{opacity:db.lite?.72:.32,transform:'translate3d('+n*18+'px,0,0)'},{opacity:1,transform:'none'}],{duration:db.lite?190:270,easing:'cubic-bezier(.2,.82,.15,1)'})}
+ if(!reduce.matches)grid._slide=grid.animate([{opacity:db.lite?.86:.68,transform:'translate3d('+n*14+'px,0,0)'},{opacity:1,transform:'none'}],{duration:db.lite?145:195,easing:'cubic-bezier(.2,.82,.15,1)'})}
 let zoomRun=0;
 function zoom(open){
  if(screenMode!=='plan')plan();if(open===full)return;
@@ -883,30 +902,17 @@ function zoom(open){
  if(!moving)return;
  const small=open?source:cell();
  if(!small?.width){month.classList.remove('departing');return}
- const bounds=month.getBoundingClientRect();
- const anchor=(small.x+small.width/2-bounds.left)+'px '+(small.y+small.height/2-bounds.top)+'px';
- const easing='cubic-bezier(.2,.82,.15,1)';
- if(!open){
-  month.animate([{opacity:db.lite?.65:.12,transform:'scale('+(db.lite?1.025:1.13)+')',transformOrigin:anchor},{opacity:1,transform:'scale(1)',transformOrigin:anchor}],{duration:db.lite?190:380,easing});
-  if(innerWidth>760)reveal(sheet);
-  return
- }
- const big=sheet.getBoundingClientRect();
- sheet.classList.add('moving');
- let entrance;
- if(db.lite){
-  entrance=sheet.animate([{opacity:.55,transform:'translate3d(0,10px,0) scale(.972)'},{opacity:1,transform:'none'}],{duration:210,easing})
- }else{
-  const departure=anim(month,[{opacity:1,transform:'scale(1)',transformOrigin:anchor},{opacity:0,transform:'scale(1.22)',transformOrigin:anchor}],275);
-  departure.onfinish=()=>{if(token===zoomRun)month.classList.remove('departing')};
-  const dx=small.x+small.width/2-big.x-big.width/2,dy=small.y+small.height/2-big.y-big.height/2;
-  const scale=Math.max(.14,small.width/big.width);
-  // Use the same finite, 29-sample transition and arrival time as the PC build.
-  entrance=engine?sheet.animate(engine.curve(dx,dy,scale),{duration:370}):
-   anim(sheet,[{opacity:0,transform:'translate3d('+dx+'px,'+dy+'px,0) scale('+scale+')'},{opacity:1,transform:'none'}],370);
-  anim(content,[{opacity:0,transform:'translateY(24px)'},{opacity:1,transform:'none'}],255,{delay:54,fill:'backwards'})
- }
- entrance.onfinish=()=>{if(token===zoomRun)sheet.classList.remove('moving')}
+ const layer=open?sheet:month;
+ const bounds=layer.getBoundingClientRect();
+ const origin=(small.left+small.width/2-bounds.left)+'px '+(small.top+small.height/2-bounds.top)+'px';
+ const start=db.lite?(open?.976:1.012):(open?.885:1.046);
+ if(open)sheet.classList.add('moving');
+ const entrance=layer.animate([
+  {opacity:open?.16:.6,transform:'scale('+start+')',transformOrigin:origin},
+  {opacity:1,transform:'scale(1)',transformOrigin:origin}
+ ],{duration:db.lite?165:open?255:195,easing:'cubic-bezier(.19,.78,.22,1)'});
+ const settle=()=>{if(token===zoomRun){sheet.classList.remove('moving');month.classList.remove('departing')}};
+ entrance.onfinish=entrance.oncancel=settle
 }
 let lastTap={};
 $('grid').addEventListener('click',e=>{let b=e.target.closest('.cell');if(!b||b.disabled)return;let k=b.dataset.k;if(e.detail===0||e.detail>=2||(lastTap.k===k&&performance.now()-lastTap.at<410)){lastTap={};choose(k,false);zoom(true);return}lastTap={k,at:performance.now()};
@@ -1300,11 +1306,13 @@ function historyPage(){
  function more(){$('moreLogs')?.remove();$('logs').insertAdjacentHTML('beforeend',keys.slice(shown,shown+40).map(k=>'<article class="record"><div class="recDate">'+icon(stats.earned[k]?'flame':'check',22)+'</div><div class="recBody"><h3>'+short(k)+'</h3><p>'+clock(db.checks[k].time)+(stats.earned[k]?' · Weekly bonus':'')+'</p></div>'+coinBadge('+'+(10+(stats.earned[k]||0)))+'</article>').join(''));shown+=40;if(shown<keys.length){$('logs').insertAdjacentHTML('beforeend','<button id="moreLogs">Show more</button>');on('moreLogs',more)}}
  more();$('welcome').scrollTop=0;reveal(document.querySelector('.historyWrap'))
 }
+let homeVista;
 function home(){
  navMode('home');const k=day(),st=streakStats(),hour=new Date().getHours();
  let entries=allTasks().filter(t=>!t.x.done&&(t.k===k||t.k<k&&db.prefs.carry)).sort((a,b)=>a.k.localeCompare(b.k)||a.x.time.localeCompare(b.x.time));
  $('welcome').innerHTML='<canvas id="vista"></canvas><div class="homeGrid"><div class="salute"><span>'+fmt(k,{weekday:'long',month:'long',day:'numeric'})+'</span><h1>Good '+(hour<12?'morning':hour<17?'afternoon':'evening')+'<em>.</em></h1><div class="greetName">'+esc([db.profile?.name,db.profile?.bio].filter(Boolean).join(' · '))+'</div><button id="toToday" class="floatGlass">Open calendar '+icon('right',15)+'</button></div><div class="streakPanel frost"><div class="row">'+icon('flame',22)+'<b>'+st.run+' day streak</b><div class="spacer"></div><button id="goShop">'+coinBadge(balance())+'</button></div><div class="weekTrack">'+Array.from({length:7},(_,i)=>'<b class="'+(i<(st.run%7||7)?'lit':'')+'"></b>').join('')+'</div><small>+10 daily · +100 every 7 days</small></div><div class="frost" id="checkCard"><div class="row"><h2>Up next</h2><div class="spacer"></div><button id="homeTime">'+icon('clock')+' Timer</button></div><div id="pending">'+(entries.map(({x,k:date,i},j)=>'<div class="pendingRow"><button class="check" data-do="'+j+'" title="Mark complete" style="--c:'+palette[x.color][1]+'"></button><button class="taskLink" data-view="'+j+'"><small class="'+(date<k?'late':'')+'">'+(date<k?short(date)+' · Overdue':'Today')+(x.time?' · '+clock(x.time):'')+' · '+esc(books()[i].title)+'</small><b><span class="taskLabel">'+esc(x.text)+'</span></b></button></div>').join('')||'<div class="nothing">'+icon('check',25)+'You’re all caught up.</div>')+'</div><button class="go" id="homeAdd">'+icon('plus')+' Quick event</button></div></div>';
- let v=$('vista');homeObserver=new ResizeObserver(()=>landscape(v));homeObserver.observe(v);landscape(v);reveal($('checkCard'));reveal(document.querySelector('.salute'));
+ let v=$('vista');if(homeVista){v.replaceWith(homeVista);v=homeVista}else homeVista=v;
+ homeObserver=new ResizeObserver(()=>landscape(v));homeObserver.observe(v);landscape(v);reveal($('checkCard'));reveal(document.querySelector('.salute'));
  on('goShop',shop);on('homeTime',timerUI);on('toToday',()=>{plan();choose(bound(k))});on('homeAdd',()=>{plan();choose(bound(k));taskDialog()});
  on('pending',e=>{let b=e.target.closest('button');if(!b)return;let a=entries[b.dataset.do??b.dataset.view];if(b.dataset.do!==undefined){checkFromHome(a.x,b)}else{pickBook(a.i);plan();if(allowed(a.k)){choose(a.k);zoom(true)}else limits()}})
 }
@@ -1480,7 +1488,7 @@ function saveWeb(data){
  if(!user){localStorage.setItem(localKey,data);return}
  if(blocked)throw Error('Another tab is editing');
  ++seq;unsynced=true;
- localStorage.setItem(localKey,JSON.stringify({calendar:JSON.parse(data),revision,unsynced}));
+ localStorage.setItem(localKey,'{"calendar":'+data+',"revision":'+JSON.stringify(revision??null)+',"unsynced":true}');
  clearTimeout(sendTimer);sendTimer=setTimeout(flushWeb,document.hidden?0:450);
 }
 function syncNote(m){syncMessage=m;if($('cloudStatus'))$('cloudStatus').textContent=m;else if(user)status(m,!!clash)}

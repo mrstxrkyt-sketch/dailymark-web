@@ -1,14 +1,18 @@
-const version='dailymark-5-4-tick',shell=['./','./index.html','./app.html','./style.css','./mark.svg','./start.js','./auth.js','./config.js','./vendor.js','./manifest.webmanifest','./icon-192.png','./icon-512.png','./calendar.png','./silk.svg','./rings.svg','./steps.png','./reminder.png'];
+const version='dailymark-5-5',shell=['./','./index.html','./app.html','./style.css','./mark.svg','./start.js','./auth.js','./config.js','./vendor.js','./manifest.webmanifest','./icon-192.png','./icon-512.png','./calendar.png','./silk.svg','./rings.svg','./steps.png','./reminder.png'];
 self.addEventListener('install',e=>e.waitUntil(caches.open(version).then(c=>Promise.allSettled(shell.map(url=>c.add(url)))).then(()=>self.skipWaiting())));
 self.addEventListener('activate',e=>e.waitUntil((async()=>{for(const key of await caches.keys())if(key.startsWith('dailymark-')&&key!==version)await caches.delete(key);await self.clients.claim()})()));
 self.addEventListener('fetch',e=>{
  const u=new URL(e.request.url);
  if(e.request.method!=='GET'||u.origin!==self.location.origin||!shell.some(s=>new URL(s,self.location).pathname===u.pathname))return;
- e.respondWith((async()=>{
- const cache=await caches.open(version),path=u.pathname;
- try{const r=await fetch(e.request);if(r.ok&&r.type==='basic')await cache.put(path,r.clone());return r}
- catch{return (await cache.match(path))||Response.error()}
- })())
+ const path=u.pathname;
+ const network=fetch(e.request);
+ // Return the network response immediately, keeping the worker alive for the cache write.
+ e.waitUntil(network.then(r=>{
+  if(!r.ok||r.type!=='basic'||u.searchParams.has('code')||u.searchParams.has('error'))return;
+  const copy=r.clone();
+  return caches.open(version).then(cache=>cache.put(path,copy))
+ }).catch(()=>{}));
+ e.respondWith(network.catch(async()=> (await (await caches.open(version)).match(path))||Response.error()))
 });
 self.addEventListener('push',e=>{
  let x={};try{x=e.data.json()}catch{}
