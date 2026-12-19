@@ -1,4 +1,4 @@
-const version='dailymark-5-5',shell=['./','./index.html','./app.html','./style.css','./mark.svg','./start.js','./auth.js','./config.js','./vendor.js','./manifest.webmanifest','./icon-192.png','./icon-512.png','./calendar.png','./silk.svg','./rings.svg','./steps.png','./reminder.png'];
+const version='dailymark-5-6-motion',shell=['./','./index.html','./app.html','./style.css','./mark.svg','./start.js','./auth.js','./config.js','./vendor.js','./manifest.webmanifest','./icon-192.png','./icon-512.png','./calendar.png','./silk.svg','./rings.svg','./steps.png','./reminder.png'];
 self.addEventListener('install',e=>e.waitUntil(caches.open(version).then(c=>Promise.allSettled(shell.map(url=>c.add(url)))).then(()=>self.skipWaiting())));
 self.addEventListener('activate',e=>e.waitUntil((async()=>{for(const key of await caches.keys())if(key.startsWith('dailymark-')&&key!==version)await caches.delete(key);await self.clients.claim()})()));
 self.addEventListener('fetch',e=>{
