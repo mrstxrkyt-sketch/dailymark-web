@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; connect-src 'self' https:; worker-src 'self'; manifest-src 'self'; img-src 'self' data:; style-src 'unsafe-inline'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval'; base-uri 'none'; form-action 'none'">
-<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-192.png"><script src="config.js"></script><script src="auth.js"></script><title>DailyMark™</title><meta name="theme-color" content="#1b1c1e">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-192.png"><script src="config.js"></script><script src="auth.js"></script><title>DailyMark™</title><meta name="theme-color" content="#1b1c1e">
 <style>
 *{box-sizing:border-box}
 :root{--bg:#1c1d20;--bar:#18191b;--panel:#26272b;--line:#393a3e;--f:#f7f7f8;--sub:#a6a7ad;--accent:#ff813e;--paper:#f6f6f4;--ink:#24252a;--muted:#73757c;--ease:cubic-bezier(.2,.85,.2,1);color-scheme:dark}
@@ -1607,14 +1607,24 @@ function offerPush(){
 }
 function pushPanel(){
  localStorage.setItem(localKey+'.asked','yes');
- const ok='Notification' in window&&'PushManager' in window&&'serviceWorker' in navigator&&isSecureContext;
- const copy=ok?'Get task reminders on this device even when the calendar tab is closed. Task titles can appear on your lock screen. You can turn alerts off here at any time.':'Use a supported browser over HTTPS. On iPhone or iPad, add DailyMark to your Home Screen and open it from there.';
+ const ios=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+ const standalone=navigator.standalone===true||matchMedia('(display-mode: standalone)').matches;
+ const supported=typeof window.Notification?.requestPermission==='function'&&'serviceWorker' in navigator&&('PushManager' in window||'pushManager' in (window.ServiceWorkerRegistration?.prototype||{}));
+ const ok=window.isSecureContext&&supported&&(!ios||standalone);
+ let copy='Get task reminders even when DailyMark is closed. Titles may appear on the lock screen.';
+ if(!window.isSecureContext)copy='Open DailyMark using its secure https:// address to enable reminders.';
+ else if(ios&&!standalone)copy='On iPhone or iPad, open this page in Safari.<br><br>1. Tap Share, then Add to Home Screen.<br>2. Turn on Open as Web App if shown, then tap Add.<br>3. Open the DailyMark icon, sign in and choose Profile → Notifications.<br><br>Requires iOS or iPadOS 16.4 or later.';
+ else if(ios&&!supported)copy='Update to iOS or iPadOS 16.4 or later. Open DailyMark from the Home Screen and check that your device allows notifications.';
+ else if(!supported)copy='This browser does not offer push notifications here. Try a current browser outside private browsing.';
+ else if(Notification.permission==='denied')copy=ios?'Open Settings → Notifications → DailyMark and turn on Allow Notifications. Then return here.':'Allow notifications in the site settings, then try again.';
  popup('push','Stay on time','<p class="pushCopy">'+copy+'</p><p id="pushMsg" role="status"></p>'+(ok?webPushActive()?'<button class="primary" id="sendTest">Send a test</button><button id="pushOff" class="danger">Turn off</button>':'<button class="primary" id="pushOn">Enable notifications</button>':'')+'<button class="soft" id="pushLater">'+(webPushActive()?'Done':'Maybe later')+'</button>',null,375);
  on('pushLater',dismiss);
  const action=(id,fn)=>{if($(id))on(id,async()=>{const b=$(id);b.disabled=true;$('pushMsg').textContent='One moment…';try{await fn()}catch(e){if($('pushMsg'))$('pushMsg').textContent=e.message||'Try browser notification settings.'}finally{b.disabled=false}})};
  action('pushOn',async()=>{
-  if(await Notification.requestPermission()!=='granted')throw Error('Notifications are off. Allow them in your browser’s site settings.');
-  const reg=await workerReady(),old=await reg.pushManager.getSubscription(),k=client.cfg.pushKey;
+  if(await Notification.requestPermission()!=='granted')throw Error(ios?'Allow DailyMark alerts in Settings → Notifications.':'Allow notifications in your browser settings.');
+  const reg=await workerReady();
+  if(!reg.pushManager)throw Error('Push is unavailable here. Reopen DailyMark from the Home Screen.');
+  const old=await reg.pushManager.getSubscription(),k=client.cfg.pushKey;
   const bytes=Uint8Array.from(atob(k.replace(/-/g,'+').replace(/_/g,'/')+'='.repeat((4-k.length%4)%4)),c=>c.charCodeAt());
   const sub=old||await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:bytes});
   const resp=await client.api('/push','POST',sub.toJSON(),user.id);
