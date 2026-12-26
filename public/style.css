@@ -132,3 +132,5 @@ dialog{padding:30px 22px 20px}.showcase{padding:60px 0}
 @media(max-width:365px){.pill{font-size:14px;padding-inline:13px}nav{font-size:16px}.brand{font-size:19px}.switch button{font-size:13px}.controls{bottom:-14%}.platform .os{display:none}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after,dialog::backdrop{animation:none!important;transition:none!important}}
 
+
+#download .platform .pill{flex-shrink:0}#download .platform p{line-height:1.4}#faq .signing-note{font-size:14px;line-height:1.5;color:#63636b;margin-top:20px}#faq details a{text-decoration:underline;text-underline-offset:3px}

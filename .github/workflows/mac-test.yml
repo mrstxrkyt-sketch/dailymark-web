@@ -1,0 +1,35 @@
+name: Mac offline calendar check
+on: [push, workflow_dispatch]
+permissions:
+  contents: read
+jobs:
+  mac:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Verify installer and compile launcher
+        run: |
+          unzip -q public/DailyMark-Mac.zip -d "$RUNNER_TEMP/dm"
+          cd "$RUNNER_TEMP/dm"
+          test -x "Install DailyMark.command"
+          sh -n "Install DailyMark.command"
+          sed -n '/^on run$/,/^end run$/p' 'Install DailyMark.command' > launch.applescript
+          test -s launch.applescript
+          osacompile -l AppleScript -o DailyMark.app launch.applescript
+          test -x DailyMark.app/Contents/MacOS/applet
+      - name: Run offline calendar in WebKit
+        run: |
+          cd "$RUNNER_TEMP/dm"
+          npm install --no-save playwright
+          npx playwright install webkit
+          node <<'NODE'
+          const {webkit}=require('playwright');
+          (async()=>{const b=await webkit.launch();try{
+            const p=await b.newPage();await p.goto(require('url').pathToFileURL(process.cwd()+'/DailyMark.html').href)
+            await p.evaluate(()=>{if(dialog)finishSetup();plan();shop()})
+            await p.waitForSelector('.place')
+            if(!await p.evaluate(()=>{const initial=balance();redeem('COASTLINE');shop();document.getElementById('art1').click();document.getElementById('confirmSpend').click();return balance()===initial+50&&sceneId()===1}))throw Error('Purchase')
+            await p.reload()
+            if(!await p.evaluate(()=>sceneId()===1&&redeem('COASTLINE')==='Already redeemed'))throw Error('Storage')
+          }finally{await b.close()}})().catch(e=>{console.error(e);process.exit(1)})
+          NODE

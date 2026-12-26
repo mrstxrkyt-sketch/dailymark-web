@@ -37,7 +37,7 @@
         </div>
       </div>
       <div class="float task" aria-hidden="true"><i><svg viewBox="0 0 24 24"><path d="m5 12 4.5 4.5L19 7"/></svg></i><span>Morning run</span></div>
-      <div class="float notice" aria-hidden="true"><i><svg viewBox="0 0 24 24"><path d="M12 2a1.6 1.6 0 0 0-1.6 1.6v.45C6.8 4.86 5.5 7.63 5.5 11c0 2.22-.78 3.5-1.81 4.7a1.6 1.6 0 0 0 1.2 2.65H19.1a1.6 1.6 0 0 0 1.2-2.65c-1.03-1.2-1.8-2.48-1.8-4.7 0-3.37-1.3-6.14-4.9-6.95V3.6A1.6 1.6 0 0 0 12 2M9.2 19.7a2.85 2.85 0 0 0 5.6 0"/></svg></i><span>Team sync<small>10:00 AM</small></span></div>
+      <div class="float notice" aria-hidden="true"><i><svg viewBox="0 0 24 24"><path d="M12 2a1.6 1.6 0 0 0-1.6 1.6v.45C6.8 4.86 5.7 7.63 5.7 11c0 2.22-.78 3.5-1.81 4.7a1.6 1.6 0 0 0 1.2 2.65H19.1a1.6 1.6 0 0 0 1.2-2.65c-1.03-1.2-1.8-2.48-1.8-4.7 0-3.37-1.3-6.14-4.9-6.95V3.6A1.6 1.6 0 0 0 12 2M9.2 19.7a2.85 2.85 0 0 0 5.6 0"/></svg></i><span>Team sync<small>10:00 AM</small></span></div>
       <div class="controls">
         <button aria-label="Previous day" id="prev"><svg viewBox="0 0 20 20"><path d="m12 5-5 5 5 5"/></svg></button>
         <button id="reset">Today</button>
@@ -56,16 +56,19 @@
 <div class="panel"><img id="product" src="calendar.png" width="1092" height="744" alt="Example monthly calendar with daily tasks and notes" loading="lazy"></div>
 </section>
 <section class="wrap split" id="download"><div><h2>Get DailyMark<span>.</span></h2><p>Use it in your browser or keep a copy offline.</p></div><div>
-<div class="platform"><svg class="os" viewBox="0 0 32 32" aria-hidden="true"><path d="M1 5l12-1.7V15H1zm14-2L31 1v14H15zM1 17h12v11.7L1 27zm14 0h16v14l-16-2z"/></svg><div><h3>Windows</h3><p>Windows 10 or 11 &middot; x64</p></div><a class="pill dark" download href="DailyMark-5-Setup.exe">Download</a></div>
-<div class="platform"><svg class="os outline" viewBox="0 0 32 32" aria-hidden="true"><rect x="3" y="5" width="26" height="18" rx="3"/><path d="M16 23v5m-6 0h12M4 19h24"/></svg><div><h3>macOS</h3><p>Offline browser app &middot; Mac setup</p></div><a class="pill dark" download href="DailyMark-Mac.zip">Download</a></div>
-<div class="platform"><svg class="os outline" viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="14"/><ellipse cx="16" cy="16" rx="6.4" ry="14"/><path d="M2 16h28M5 8h22M5 24h22"/></svg><div><h3>Web</h3><p>Phone, tablet and desktop</p></div><button class="pill dark" data-start>Open web app</button></div>
+<div class="platform"><svg class="os" viewBox="0 0 32 32" aria-hidden="true"><path d="M1 5l12-1.7V15H1zm14-2L31 1v14H15zM1 17h12v11.7L1 27zm14 0h16v14l-16-2z"/></svg><div><h3>Windows</h3><p>Windows 10/11 &middot; x64<br>Version 5.7</p></div><a class="pill dark" aria-label="Download DailyMark 5.7 for Windows" download="DailyMark-5.7-Setup.exe" href="DailyMark-5-Setup.exe?v=5.7">Download</a></div>
+<div class="platform"><svg class="os outline" viewBox="0 0 32 32" aria-hidden="true"><rect x="3" y="5" width="26" height="18" rx="3"/><path d="M16 23v5m-6 0h12M4 19h24"/></svg><div><h3>macOS</h3><p>Offline browser app<br>Version 5.7</p></div><a class="pill dark" aria-label="Download DailyMark for Mac" download href="DailyMark-Mac.zip?v=5.7">Download</a></div>
+<div class="platform"><svg class="os outline" viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="14"/><ellipse cx="16" cy="16" rx="6.4" ry="14"/><path d="M2 16h28M5 8h22M5 24h22"/></svg><div><h3>Web</h3><p>No installation needed</p></div><button class="pill dark" data-start>Open web app</button></div>
 </div></section>
 <section class="wrap split" id="faq"><h2>Questions<span>?</span></h2><div>
 <details><summary>How do I make a checklist?</summary><p>Open a day, type a task and press Enter. Select + beside any task to add a smaller step. Use the count below a task to fold or expand its list.</p></details>
 <details><summary>How do I get reminders on my phone?</summary><p>Sign in to the web app and select Notifications in Profile. Choose Enable notifications, then Allow. On iPhone or iPad, first add the site to your Home Screen and open it there. Set Remind me on any task and wait for it to sync. Background delivery depends on your browser, system settings and connection.</p></details>
 <details><summary>Where are my plans saved?</summary><p>Guest calendars and desktop downloads stay on this device. Signed-in web calendars sync through Supabase. Notification providers deliver the reminders you enable. Task names can appear on your lock screen. Export a backup in Options before clearing browser data.</p></details>
 <details><summary>Can I keep my old calendar?</summary><p>Yes. Export your calendar from Options, then quit the Windows app from the tray before updating. If switching devices, import the backup into an empty planner. Import replaces the current calendar.</p></details>
-<details><summary>How do I use the desktop downloads?</summary><p>On Windows, run setup. It installs the Microsoft runtime if needed, which requires internet. If that fails, setup offers the offline browser edition. On Mac, extract the ZIP and open Install DailyMark.command. It adds a launcher for the offline calendar to your Applications folder. Both downloads are unsigned. Browser and desktop calendars save separately. Use the web app for synced reminders.</p></details>
+<details><summary>Do I need to install WebView2?</summary><p>Windows setup checks for WebView2 and shows the version it finds. If it’s missing, you can choose the offline browser edition or select the checkbox to download WebView2. On a managed computer, you can use the <a href="app.html">web app</a> if your school or workplace allows it.</p></details>
+<details><summary>How do I install on Mac?</summary><p>Unzip the download and open Install DailyMark.command. The launcher in your Applications folder opens the offline calendar in your default browser.</p></details>
+<details><summary>Where is my calendar saved?</summary><p>The desktop and offline browser editions save separately on your device. Export a backup before switching editions. Sign in on the web for sync and browser reminders.</p></details>
+<p class="signing-note">Both desktop downloads are unsigned. Your device may ask for approval.</p>
 </div></section>
 </main>
 <footer class="wrap"><a href="#overview" class="brand"><img src="mark.svg" width="28" height="28" alt="">DailyMark</a><p>Making your calendar brighter.</p><button data-login>Sign in</button></footer>
